@@ -8,20 +8,151 @@ function App() {
   const [rating, setRating] = useState("");
   const [recordLabel, setRecordLabel] = useState("");
   const [userRole, setUserRole] = useState("");
+  const [tracks, setTracks] = useState([]);
+  const [currentView, setCurrentView] = useState("form");
+
+  const [trackTitleError, setTrackTitleError] = useState("");
+  const [genreError, setGenreError] = useState("");
+  const [artistNameError, setArtistNameError] = useState("");
+  const [ratingError, setRatingError] = useState("");
+  const [recordLabelError, setRecordLabelError] = useState("");
+  const [userRoleError, setUserRoleError] = useState("");
+
+  const validateTrackTitle = (value) => {
+    if (value.trim() === "") {
+      setTrackTitleError("Track title is required.");
+      return false;
+    }
+
+    if (value.trim().length < 3) {
+      setTrackTitleError("Track title must be at least 3 characters.");
+      return false;
+    }
+
+    setTrackTitleError("");
+    return true;
+  };
+
+  const validateGenre = (value) => {
+    if (value === "") {
+      setGenreError("Genre is required.");
+      return false;
+    }
+
+    setGenreError("");
+    return true;
+  };
+
+  const validateArtistName = (value) => {
+    if (value.trim() === "") {
+      setArtistNameError("Artist name is required.");
+      return false;
+    }
+
+    setArtistNameError("");
+    return true;
+  };
+
+  const validateRating = (value) => {
+    if (value === "") {
+      setRatingError("Rating/BPM is required.");
+      return false;
+    }
+
+    if (Number(value) < 1 || Number(value) > 100) {
+      setRatingError("Rating/BPM must be between 1 and 100.");
+      return false;
+    }
+
+    setRatingError("");
+    return true;
+  };
+
+  const validateRecordLabel = (value) => {
+    if (value.trim() === "") {
+      setRecordLabelError("Record label name is required.");
+      return false;
+    }
+
+    setRecordLabelError("");
+    return true;
+  };
+
+  const validateUserRole = (value) => {
+    if (value === "") {
+      setUserRoleError("User role is required.");
+      return false;
+    }
+
+    setUserRoleError("");
+    return true;
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const trackTitleIsValid = validateTrackTitle(trackTitle);
+    const genreIsValid = validateGenre(genre);
+    const artistNameIsValid = validateArtistName(artistName);
+    const ratingIsValid = validateRating(rating);
+    const recordLabelIsValid = validateRecordLabel(recordLabel);
+    const userRoleIsValid = validateUserRole(userRole);
+
+    const formIsValid =
+      trackTitleIsValid &&
+      genreIsValid &&
+      artistNameIsValid &&
+      ratingIsValid &&
+      recordLabelIsValid &&
+      userRoleIsValid;
+
+    if (!formIsValid) {
+      return;
+    }
+
+    const newTrack = {
+      id: tracks.length + 1,
+      trackTitle: trackTitle,
+      genre: genre,
+      artistName: artistName,
+      rating: Number(rating),
+      recordLabel: recordLabel,
+      userRole: userRole,
+    };
+
+    setTracks([...tracks, newTrack]);
+    setTrackTitle("");
+    setGenre("");
+    setArtistName("");
+    setRating("");
+    setRecordLabel("");
+    setUserRole("");
+    setCurrentView("registry");
+  };
 
   return (
     <>
       <h1>Spotify Track & Playlist Manager</h1>
 
-      <form>
-        <div>
+      {currentView === "form" ? (
+        <>
+          <h2>Register Track</h2>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div>
           <label htmlFor="trackTitle">Track Title</label>
           <input
             id="trackTitle"
             type="text"
             value={trackTitle}
-            onChange={(event) => setTrackTitle(event.target.value)}
+            onChange={(event) => {
+              setTrackTitle(event.target.value);
+              validateTrackTitle(event.target.value);
+            }}
+            required
+            minLength={3}
           />
+          {trackTitleError && <p>{trackTitleError}</p>}
         </div>
 
         <div>
@@ -29,7 +160,11 @@ function App() {
           <select
             id="genre"
             value={genre}
-            onChange={(event) => setGenre(event.target.value)}
+            onChange={(event) => {
+              setGenre(event.target.value);
+              validateGenre(event.target.value);
+            }}
+            required
           >
             <option value="">Select a genre</option>
             <option value="Pop">Pop</option>
@@ -37,6 +172,7 @@ function App() {
             <option value="Indie">Indie</option>
             <option value="Jazz">Jazz</option>
           </select>
+          {genreError && <p>{genreError}</p>}
         </div>
 
         <div>
@@ -45,8 +181,13 @@ function App() {
             id="artistName"
             type="text"
             value={artistName}
-            onChange={(event) => setArtistName(event.target.value)}
+            onChange={(event) => {
+              setArtistName(event.target.value);
+              validateArtistName(event.target.value);
+            }}
+            required
           />
+          {artistNameError && <p>{artistNameError}</p>}
         </div>
 
         <div>
@@ -55,8 +196,15 @@ function App() {
             id="rating"
             type="number"
             value={rating}
-            onChange={(event) => setRating(event.target.value)}
+            onChange={(event) => {
+              setRating(event.target.value);
+              validateRating(event.target.value);
+            }}
+            required
+            min={1}
+            max={100}
           />
+          {ratingError && <p>{ratingError}</p>}
         </div>
 
         <div>
@@ -65,8 +213,13 @@ function App() {
             id="recordLabel"
             type="text"
             value={recordLabel}
-            onChange={(event) => setRecordLabel(event.target.value)}
+            onChange={(event) => {
+              setRecordLabel(event.target.value);
+              validateRecordLabel(event.target.value);
+            }}
+            required
           />
+          {recordLabelError && <p>{recordLabelError}</p>}
         </div>
 
         <div>
@@ -78,7 +231,11 @@ function App() {
               name="userRole"
               value="Creator"
               checked={userRole === "Creator"}
-              onChange={(event) => setUserRole(event.target.value)}
+              onChange={(event) => {
+                setUserRole(event.target.value);
+                validateUserRole(event.target.value);
+              }}
+              required
             />
             Creator
           </label>
@@ -89,14 +246,30 @@ function App() {
               name="userRole"
               value="Listener"
               checked={userRole === "Listener"}
-              onChange={(event) => setUserRole(event.target.value)}
+              onChange={(event) => {
+                setUserRole(event.target.value);
+                validateUserRole(event.target.value);
+              }}
+              required
             />
             Listener
           </label>
+
+          {userRoleError && <p>{userRoleError}</p>}
         </div>
 
-        <button type="button">Submit</button>
-      </form>
+            <button type="submit">Submit</button>
+          </form>
+        </>
+      ) : (
+        <div>
+          <h2>Track Registry</h2>
+          <p>{tracks.length} track(s) registered.</p>
+          <button type="button" onClick={() => setCurrentView("form")}>
+            Add Another Track
+          </button>
+        </div>
+      )}
     </>
   );
 }
