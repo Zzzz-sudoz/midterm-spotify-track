@@ -1,5 +1,16 @@
-import { useState } from "react";
+import {
+  createPaginatedRowModel,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import "./App.css";
+
+const trackTableFeatures = tableFeatures({
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+});
 
 function App() {
   const [trackTitle, setTrackTitle] = useState("");
@@ -130,6 +141,48 @@ function App() {
     setCurrentView("registry");
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "trackTitle",
+        header: "Track Title",
+      },
+      {
+        accessorKey: "genre",
+        header: "Genre",
+      },
+      {
+        accessorKey: "artistName",
+        header: "Artist Name",
+      },
+      {
+        accessorKey: "rating",
+        header: "Rating/BPM",
+      },
+      {
+        accessorKey: "recordLabel",
+        header: "Record Label",
+      },
+      {
+        accessorKey: "userRole",
+        header: "User Role",
+      },
+    ],
+    [],
+  );
+
+  const table = useTable({
+    features: trackTableFeatures,
+    data: tracks,
+    columns: columns,
+    initialState: {
+      pagination: {
+        pageIndex: 0,
+        pageSize: 3,
+      },
+    },
+  });
+
   return (
     <>
       <h1>Spotify Track & Playlist Manager</h1>
@@ -140,123 +193,123 @@ function App() {
 
           <form onSubmit={handleSubmit} noValidate>
             <div>
-          <label htmlFor="trackTitle">Track Title</label>
-          <input
-            id="trackTitle"
-            type="text"
-            value={trackTitle}
-            onChange={(event) => {
-              setTrackTitle(event.target.value);
-              validateTrackTitle(event.target.value);
-            }}
-            required
-            minLength={3}
-          />
-          {trackTitleError && <p>{trackTitleError}</p>}
-        </div>
+              <label htmlFor="trackTitle">Track Title</label>
+              <input
+                id="trackTitle"
+                type="text"
+                value={trackTitle}
+                onChange={(event) => {
+                  setTrackTitle(event.target.value);
+                  validateTrackTitle(event.target.value);
+                }}
+                required
+                minLength={3}
+              />
+              {trackTitleError && <p>{trackTitleError}</p>}
+            </div>
 
-        <div>
-          <label htmlFor="genre">Genre</label>
-          <select
-            id="genre"
-            value={genre}
-            onChange={(event) => {
-              setGenre(event.target.value);
-              validateGenre(event.target.value);
-            }}
-            required
-          >
-            <option value="">Select a genre</option>
-            <option value="Pop">Pop</option>
-            <option value="Rock">Rock</option>
-            <option value="Indie">Indie</option>
-            <option value="Jazz">Jazz</option>
-          </select>
-          {genreError && <p>{genreError}</p>}
-        </div>
+            <div>
+              <label htmlFor="genre">Genre</label>
+              <select
+                id="genre"
+                value={genre}
+                onChange={(event) => {
+                  setGenre(event.target.value);
+                  validateGenre(event.target.value);
+                }}
+                required
+              >
+                <option value="">Select a genre</option>
+                <option value="Pop">Pop</option>
+                <option value="Rock">Rock</option>
+                <option value="Indie">Indie</option>
+                <option value="Jazz">Jazz</option>
+              </select>
+              {genreError && <p>{genreError}</p>}
+            </div>
 
-        <div>
-          <label htmlFor="artistName">Artist Name</label>
-          <input
-            id="artistName"
-            type="text"
-            value={artistName}
-            onChange={(event) => {
-              setArtistName(event.target.value);
-              validateArtistName(event.target.value);
-            }}
-            required
-          />
-          {artistNameError && <p>{artistNameError}</p>}
-        </div>
+            <div>
+              <label htmlFor="artistName">Artist Name</label>
+              <input
+                id="artistName"
+                type="text"
+                value={artistName}
+                onChange={(event) => {
+                  setArtistName(event.target.value);
+                  validateArtistName(event.target.value);
+                }}
+                required
+              />
+              {artistNameError && <p>{artistNameError}</p>}
+            </div>
 
-        <div>
-          <label htmlFor="rating">Rating/BPM</label>
-          <input
-            id="rating"
-            type="number"
-            value={rating}
-            onChange={(event) => {
-              setRating(event.target.value);
-              validateRating(event.target.value);
-            }}
-            required
-            min={1}
-            max={100}
-          />
-          {ratingError && <p>{ratingError}</p>}
-        </div>
+            <div>
+              <label htmlFor="rating">Rating/BPM</label>
+              <input
+                id="rating"
+                type="number"
+                value={rating}
+                onChange={(event) => {
+                  setRating(event.target.value);
+                  validateRating(event.target.value);
+                }}
+                required
+                min={1}
+                max={100}
+              />
+              {ratingError && <p>{ratingError}</p>}
+            </div>
 
-        <div>
-          <label htmlFor="recordLabel">Record Label Name</label>
-          <input
-            id="recordLabel"
-            type="text"
-            value={recordLabel}
-            onChange={(event) => {
-              setRecordLabel(event.target.value);
-              validateRecordLabel(event.target.value);
-            }}
-            required
-          />
-          {recordLabelError && <p>{recordLabelError}</p>}
-        </div>
+            <div>
+              <label htmlFor="recordLabel">Record Label Name</label>
+              <input
+                id="recordLabel"
+                type="text"
+                value={recordLabel}
+                onChange={(event) => {
+                  setRecordLabel(event.target.value);
+                  validateRecordLabel(event.target.value);
+                }}
+                required
+              />
+              {recordLabelError && <p>{recordLabelError}</p>}
+            </div>
 
-        <div>
-          <p>User Role</p>
+            <div>
+              <p>User Role</p>
 
-          <label>
-            <input
-              type="radio"
-              name="userRole"
-              value="Creator"
-              checked={userRole === "Creator"}
-              onChange={(event) => {
-                setUserRole(event.target.value);
-                validateUserRole(event.target.value);
-              }}
-              required
-            />
-            Creator
-          </label>
+              <label>
+                <input
+                  type="radio"
+                  name="userRole"
+                  value="Creator"
+                  checked={userRole === "Creator"}
+                  onChange={(event) => {
+                    setUserRole(event.target.value);
+                    validateUserRole(event.target.value);
+                  }}
+                  required
+                />
+                Creator
+              </label>
 
-          <label>
-            <input
-              type="radio"
-              name="userRole"
-              value="Listener"
-              checked={userRole === "Listener"}
-              onChange={(event) => {
-                setUserRole(event.target.value);
-                validateUserRole(event.target.value);
-              }}
-              required
-            />
-            Listener
-          </label>
+              <label>
+                <input
+                  type="radio"
+                  name="userRole"
+                  value="Listener"
+                  checked={userRole === "Listener"}
+                  onChange={(event) => {
+                    setUserRole(event.target.value);
+                    validateUserRole(event.target.value);
+                  }}
+                  required
+                />
+                Listener
+              </label>
 
-          {userRoleError && <p>{userRoleError}</p>}
-        </div>
+              {userRoleError && <p>{userRoleError}</p>}
+            </div>
 
             <button type="submit">Submit</button>
           </form>
@@ -265,6 +318,56 @@ function App() {
         <div>
           <h2>Track Registry</h2>
           <p>{tracks.length} track(s) registered.</p>
+
+          <table>
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <th key={header.id}>
+                      <table.FlexRender header={header} />
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+
+            <tbody>
+              {table.getRowModel().rows.map((row) => (
+                <tr key={row.id}>
+                  {row.getAllCells().map((cell) => (
+                    <td key={cell.id}>
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              Previous
+            </button>
+
+            <span>
+              Page {table.state.pagination.pageIndex + 1} of{" "}
+              {table.getPageCount()}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              Next
+            </button>
+          </div>
+
           <button type="button" onClick={() => setCurrentView("form")}>
             Add Another Track
           </button>
